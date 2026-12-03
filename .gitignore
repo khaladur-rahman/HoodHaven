@@ -1,0 +1,54 @@
+# Local database configuration and environment secrets
+/config/config.php
+.env
+.env.*
+secrets/
+credentials/
+*.secret
+*.secrets
+*.credentials
+credentials.*
+secrets.*
+*.local
+*.local.*
+
+# Logs, temporary files, and backups
+*.log
+logs/
+log/
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*.backup
+*.dump
+
+# Local IDE and operating-system files
+.vscode/
+.idea/
+.vs/
+*.code-workspace
+*.sublime-workspace
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+*.swp
+*.swo
+*~
+
+# Private key files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+id_rsa*
+id_ed25519*
+.ssh/
+.aws/
+.netrc
+_netrc
+.my.cnf

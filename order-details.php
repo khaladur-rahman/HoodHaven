@@ -1,0 +1,11 @@
+<?php
+require_once __DIR__ . '/config/config.php';require_customer();
+$orderId=filter_input(INPUT_GET,'id',FILTER_VALIDATE_INT);$userId=(int)$_SESSION['user_id'];
+$statement=db()->prepare('SELECT * FROM orders WHERE id=? AND user_id=?');$statement->bind_param('ii',$orderId,$userId);$statement->execute();$order=$statement->get_result()->fetch_assoc();
+if(!$order){http_response_code(404);$pageTitle='Order not found';require __DIR__.'/includes/header.php';echo '<div class="container page-intro"><h1>Order not found</h1><p>This order is not available in your account.</p></div>';require __DIR__.'/includes/footer.php';exit;}
+$statement=db()->prepare('SELECT product_name,size,color,quantity,unit_price FROM order_items WHERE order_id=?');$statement->bind_param('i',$orderId);$statement->execute();$items=$statement->get_result()->fetch_all(MYSQLI_ASSOC);
+$pageTitle='Order #'.$orderId;require __DIR__.'/includes/header.php';
+?>
+<div class="container page-intro"><span class="eyebrow">Order details</span><h1>Order #<?= (int)$order['id'] ?></h1><p>Placed <?= e(date('F j, Y',strtotime($order['created_at']))) ?> · <?= e(ucfirst($order['status'])) ?></p></div>
+<section class="container cart-layout" style="padding-bottom:80px"><div class="table-wrap"><table class="cart-table"><thead><tr><th>Item</th><th>Size / color</th><th>Quantity</th><th>Unit price</th></tr></thead><tbody><?php foreach($items as $item): ?><tr><td><?= e($item['product_name']) ?></td><td><?= e($item['size'].' / '.$item['color']) ?></td><td><?= (int)$item['quantity'] ?></td><td><?= money($item['unit_price']) ?></td></tr><?php endforeach; ?></tbody></table></div><aside class="summary-box"><h2>Delivery</h2><p><?= e($order['customer_name']) ?><br><?= e($order['address']) ?><br><?= e($order['city']) ?> <?= e($order['postal_code']) ?><br><?= e($order['phone']) ?></p><div class="summary-row"><span>Subtotal</span><strong><?= money($order['subtotal']) ?></strong></div><div class="summary-row"><span>Delivery</span><strong><?= money($order['delivery_fee']) ?></strong></div><div class="summary-row"><strong>Total · Cash on Delivery</strong><strong><?= money($order['total']) ?></strong></div></aside></section>
+<?php require __DIR__ . '/includes/footer.php'; ?>
