@@ -117,9 +117,14 @@ function db(): mysqli
             if (!@mysqli_real_connect($connection, DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT, null, $flags)) {
                 database_connection_error();
             }
-            if (DB_USE_TLS && !mysqli_get_ssl_cipher($connection)) {
-                mysqli_close($connection);
-                database_connection_error();
+            if (DB_USE_TLS) {
+                $tlsStatus = mysqli_query($connection, "SHOW SESSION STATUS LIKE 'Ssl_cipher'");
+                $tlsDetails = mysqli_fetch_assoc($tlsStatus);
+                mysqli_free_result($tlsStatus);
+                if (!is_array($tlsDetails) || trim((string)($tlsDetails['Value'] ?? '')) === '') {
+                    mysqli_close($connection);
+                    database_connection_error();
+                }
             }
             mysqli_set_charset($connection, 'utf8mb4');
         } catch (mysqli_sql_exception $exception) {
