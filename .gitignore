@@ -1,5 +1,5 @@
 # Local database configuration and environment secrets
-/config/config.php
+/config/config.local.php
 .env
 .env.*
 secrets/
